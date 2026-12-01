@@ -10,8 +10,9 @@ import { IconChevronDown, IconAlertCircle } from '@tabler/icons-react';
  * @param {function} props.onChange - Callback que se ejecuta al cambiar la fecha. Devuelve 'YYYY-MM-DD' o ''.
  * @param {string} [props.label] - Etiqueta para el grupo de inputs.
  * @param {string} [props.error] - Mensaje de error a mostrar.
+ * @param {boolean} [props.compact=false] - Usa anchos proporcionales compactos para Día (2 dígitos), Mes y Año (4 dígitos).
  */
-export function SimpleDateInput({ value, onChange, label, error, isReadOnly = false, minYear, maxYear }) {
+export function SimpleDateInput({ value, onChange, label, error, isReadOnly = false, minYear, maxYear, compact = false }) {
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
@@ -156,34 +157,38 @@ export function SimpleDateInput({ value, onChange, label, error, isReadOnly = fa
   };
 
   return (
-    <div className="space-y-2 flex-grow" ref={dropdownRef}>
-      {label && <label className="block text-sm font-semibold text-[var(--color-text-muted)]">{label}</label>}
+    <div className={compact ? 'space-y-1.5' : 'space-y-2 flex-grow'} ref={dropdownRef}>
+      {label && (
+        <label className={`block font-semibold text-[var(--color-text-muted)] ${compact ? 'text-xs' : 'text-sm'}`}>
+          {label}
+        </label>
+      )}
       
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className={compact ? 'grid grid-cols-[3.6rem_7rem_4.5rem] gap-1' : 'grid grid-cols-3 gap-2 sm:gap-3'}>
         {/* Día, Mes, Año */}
         {['day', 'month', 'year'].map(type => (
           <div key={type} className="relative group flex flex-col">
             <div className={`flex items-center flex-1 bg-[var(--color-card-alt)] border ${displayError ? 'border-red-500' : 'border-[var(--color-border)]'} rounded-[var(--radius-md)] focus-within:border-[var(--color-secondary)] transition-all overflow-hidden`}>
               <input 
                 type="text" 
-                placeholder={type.charAt(0).toUpperCase() + type.slice(1)} 
+                placeholder={{ day: 'Día', month: 'Mes', year: 'Año' }[type]} 
                 value={type === 'day' ? day : type === 'month' ? getMonthInputValue() : year}
                 onChange={type === 'day' ? handleDayChange : type === 'month' ? handleMonthChange : handleYearChange}
                 onFocus={() => setActiveDropdown(type)}
                 maxLength={type === 'year' ? 4 : 2}
-                className="w-full text-center py-2.5 pl-2 pr-1 text-sm text-[var(--color-text)] bg-transparent border-none outline-none focus:ring-0"
+                className={`w-full text-center ${compact ? 'py-1.5 pl-1.5 pr-0 text-xs sm:text-sm' : 'py-2.5 pl-2 pr-1 text-sm'} text-[var(--color-text)] bg-transparent border-none outline-none focus:ring-0`}
               />
               <button 
                 type="button" 
                 onClick={() => setActiveDropdown(activeDropdown === type ? null : type)}
-                className="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] focus:outline-none transition-colors"
+                className={`${compact ? 'py-1.5 pl-0.5 pr-1.5' : 'p-2'} text-[var(--color-text-muted)] hover:text-[var(--color-text)] focus:outline-none transition-colors shrink-0`}
               >
-                <IconChevronDown size={14} className={`transform transition-transform duration-200 ${activeDropdown === type ? 'rotate-180' : ''}`} />
+                <IconChevronDown size={compact ? 13 : 14} className={`transform transition-transform duration-200 ${activeDropdown === type ? 'rotate-180' : ''}`} />
               </button>
             </div>
             
             {activeDropdown === type && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--color-card)] border border-[var(--color-border)] rounded-[var(--radius-md)] shadow-lg max-h-48 overflow-y-auto z-50 custom-scrollbar p-1">
+              <div className={`absolute top-full left-0 right-0 mt-1 bg-[var(--color-card)] border border-[var(--color-border)] rounded-[var(--radius-md)] shadow-lg max-h-48 overflow-y-auto z-50 custom-scrollbar p-1 ${compact && type === 'month' ? 'min-w-[7.5rem]' : ''}`}>
                 {(type === 'day' ? days : type === 'month' ? monthOptions : years).map(item => {
                   const value = type === 'month' ? item.value : item;
                   const name = type === 'month' ? item.name : item.toString().padStart(2, '0');

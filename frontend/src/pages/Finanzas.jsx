@@ -5,6 +5,7 @@ import { GymCard } from '../components/ui/GymCard';
 import { GymModal } from '../components/ui/GymModal';
 import { GymButton } from '../components/ui/GymButton';
 import { PageHeader } from '../components/ui/PageHeader';
+import { SimpleDateInput } from '../components/ui/SimpleDateInput';
 import { usePaymentsHistory, useUpdatePayment, useDeletePayment, useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense } from '../hooks/useFinances';
 import { useAuthStore } from '../stores/authStore';
 
@@ -50,6 +51,7 @@ export default function Finanzas() {
   // Filtros y modal de detalle para el Histórico de Cortes de Días Pasados
   const [cutoffFromDate, setCutoffFromDate] = useState('');
   const [cutoffToDate, setCutoffToDate] = useState('');
+  const [cutoffEntityType, setCutoffEntityType] = useState('all'); // 'all' | 'gym' | 'consultorio' | 'expenses'
   const [appliedCutoffFromDate, setAppliedCutoffFromDate] = useState('');
   const [appliedCutoffToDate, setAppliedCutoffToDate] = useState('');
   const [selectedDayCutoff, setSelectedDayCutoff] = useState(null);
@@ -133,60 +135,70 @@ export default function Finanzas() {
       return map.get(dateKey);
     };
 
-    // Pre-poblar los últimos 30 días pasados (hasta ayer) para contar con el historial continuo
-    const startRange = subDays(today, 30);
-    const yesterday = subDays(today, 1);
-    if (yesterday >= startRange) {
-      const pastDaysRange = eachDayOfInterval({ start: startRange, end: yesterday });
-      pastDaysRange.forEach((dayDate) => {
-        ensureDay(format(dayDate, 'yyyy-MM-dd'));
+    // Pre-poblar los últimos 30 días pasados (hasta ayer) para contar con el historial continuo en vista general
+    if (cutoffEntityType === 'all') {
+      const startRange = subDays(today, 30);
+      const yesterday = subDays(today, 1);
+      if (yesterday >= startRange) {
+        const pastDaysRange = eachDayOfInterval({ start: startRange, end: yesterday });
+        pastDaysRange.forEach((dayDate) => {
+          ensureDay(format(dayDate, 'yyyy-MM-dd'));
+        });
+      }
+    }
+
+    // Agregar todos los ingresos históricos de días pasados (< todayStr) cuando no es vista exclusiva de egresos
+    if (cutoffEntityType !== 'expenses') {
+      allHistoricalPayments.forEach((item) => {
+        if (!item.paid_at) return;
+        const dateKey = format(new Date(item.paid_at), 'yyyy-MM-dd');
+        if (dateKey >= todayStr) return; // Solo días pasados
+
+        const isConsultorio =
+          item.entity_type === 'consultorio' ||
+          item.payment_type === 'nutrition_consult' ||
+          item.payment_type === 'nutrition_followup';
+
+        if (cutoffEntityType === 'consultorio' && !isConsultorio) return;
+        if (cutoffEntityType === 'gym' && isConsultorio) return;
+
+        const entry = ensureDay(dateKey);
+        const amt = Number(item.amount) || 0;
+
+        if (isConsultorio) {
+          entry.consultorioIncome += amt;
+        } else {
+          entry.gymIncome += amt;
+        }
+
+        if (item.payment_method === 'cash') {
+          entry.cashIncome += amt;
+        } else {
+          entry.transferOrCardIncome += amt;
+        }
+
+        entry.totalIncome += amt;
+        entry.incomeCount += 1;
+        entry.balance = entry.totalIncome - entry.totalExpenses;
+        entry.payments.push(item);
       });
     }
 
-    // Agregar todos los ingresos históricos de días pasados (< todayStr)
-    allHistoricalPayments.forEach((item) => {
-      if (!item.paid_at) return;
-      const dateKey = format(new Date(item.paid_at), 'yyyy-MM-dd');
-      if (dateKey >= todayStr) return; // Solo días pasados
+    // Agregar todos los egresos históricos de días pasados (< todayStr) en vista general o exclusiva de egresos
+    if (cutoffEntityType === 'all' || cutoffEntityType === 'expenses') {
+      allHistoricalExpenses.forEach((item) => {
+        if (!item.expense_date) return;
+        const dateKey = format(new Date(item.expense_date), 'yyyy-MM-dd');
+        if (dateKey >= todayStr) return; // Solo días pasados
 
-      const entry = ensureDay(dateKey);
-      const amt = Number(item.amount) || 0;
-      const isConsultorio =
-        item.entity_type === 'consultorio' ||
-        item.payment_type === 'nutrition_consult' ||
-        item.payment_type === 'nutrition_followup';
-
-      if (isConsultorio) {
-        entry.consultorioIncome += amt;
-      } else {
-        entry.gymIncome += amt;
-      }
-
-      if (item.payment_method === 'cash') {
-        entry.cashIncome += amt;
-      } else {
-        entry.transferOrCardIncome += amt;
-      }
-
-      entry.totalIncome += amt;
-      entry.incomeCount += 1;
-      entry.balance = entry.totalIncome - entry.totalExpenses;
-      entry.payments.push(item);
-    });
-
-    // Agregar todos los egresos históricos de días pasados (< todayStr)
-    allHistoricalExpenses.forEach((item) => {
-      if (!item.expense_date) return;
-      const dateKey = format(new Date(item.expense_date), 'yyyy-MM-dd');
-      if (dateKey >= todayStr) return; // Solo días pasados
-
-      const entry = ensureDay(dateKey);
-      const amt = Number(item.amount) || 0;
-      entry.totalExpenses += amt;
-      entry.expenseCount += 1;
-      entry.balance = entry.totalIncome - entry.totalExpenses;
-      entry.expenses.push(item);
-    });
+        const entry = ensureDay(dateKey);
+        const amt = Number(item.amount) || 0;
+        entry.totalExpenses += amt;
+        entry.expenseCount += 1;
+        entry.balance = entry.totalIncome - entry.totalExpenses;
+        entry.expenses.push(item);
+      });
+    }
 
     let list = Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
 
@@ -198,7 +210,7 @@ export default function Finanzas() {
     }
 
     return list;
-  }, [allHistoricalPayments, allHistoricalExpenses, todayStr, appliedCutoffFromDate, appliedCutoffToDate]);
+  }, [allHistoricalPayments, allHistoricalExpenses, todayStr, appliedCutoffFromDate, appliedCutoffToDate, cutoffEntityType]);
 
   const handleSearchCutoffs = () => {
     setAppliedCutoffFromDate(cutoffFromDate);
@@ -208,6 +220,7 @@ export default function Finanzas() {
   const handleClearCutoffFilters = () => {
     setCutoffFromDate('');
     setCutoffToDate('');
+    setCutoffEntityType('all');
     setAppliedCutoffFromDate('');
     setAppliedCutoffToDate('');
   };
@@ -286,7 +299,8 @@ export default function Finanzas() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `historico_cortes_diarios_${todayStr}.csv`);
+    const entitySuffix = cutoffEntityType !== 'all' ? `_${cutoffEntityType}` : '';
+    link.setAttribute('download', `historico_cortes_diarios${entitySuffix}_${todayStr}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1305,71 +1319,82 @@ export default function Finanzas() {
         }
       >
         <div className="space-y-6">
-          {/* Barra superior con descripción, filtros por fecha y botón de descarga */}
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end justify-between">
-            <div>
+          {/* Barra superior con descripción, filtros por área/fecha y botón de descarga */}
+          <div className="space-y-4">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center justify-between">
               <p className="text-sm text-[var(--color-text-muted)]">
                 Resumen histórico de cortes diarios finalizados para validar el acumulado día por día.
               </p>
+              <div className="flex flex-wrap items-center gap-2 bg-[var(--color-card-alt)] rounded-[var(--radius-lg)] p-1 shrink-0 self-start lg:self-auto w-fit border border-[var(--color-border)] shadow-sm">
+                {[
+                  { id: 'all', label: 'General' },
+                  { id: 'gym', label: 'Gimnasio' },
+                  { id: 'consultorio', label: 'Consultorio' },
+                  { id: 'expenses', label: 'Egresos' },
+                ].map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setCutoffEntityType(option.id)}
+                    className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                      cutoffEntityType === option.id
+                        ? 'bg-[var(--color-secondary)] text-black'
+                        : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap items-end gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1">
-                  Desde
-                </label>
-                <input
-                  type="date"
+
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end justify-between">
+              <div className="flex flex-wrap items-end gap-3">
+                <SimpleDateInput
+                  label="Desde"
                   value={cutoffFromDate}
-                  max={todayStr}
-                  onChange={(e) => setCutoffFromDate(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleSearchCutoffs();
-                  }}
-                  className="px-3 py-1.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card-alt)] text-[var(--color-text)] focus:outline-none focus:border-[var(--color-secondary)]"
+                  onChange={(val) => setCutoffFromDate(val)}
+                  maxYear={today.getFullYear()}
+                  compact
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1">
-                  Hasta
-                </label>
-                <input
-                  type="date"
+                <SimpleDateInput
+                  label="Hasta"
                   value={cutoffToDate}
-                  max={todayStr}
-                  onChange={(e) => setCutoffToDate(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleSearchCutoffs();
-                  }}
-                  className="px-3 py-1.5 text-sm rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card-alt)] text-[var(--color-text)] focus:outline-none focus:border-[var(--color-secondary)]"
+                  onChange={(val) => setCutoffToDate(val)}
+                  maxYear={today.getFullYear()}
+                  compact
                 />
               </div>
-              <GymButton
-                variant="primary"
-                size="sm"
-                icon={<IconSearch size={16} />}
-                onClick={handleSearchCutoffs}
-              >
-                Buscar
-              </GymButton>
-              {(cutoffFromDate || cutoffToDate || appliedCutoffFromDate || appliedCutoffToDate) && (
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <GymButton
-                  variant="secondary"
+                  variant="primary"
                   size="sm"
-                  icon={<IconX size={15} />}
-                  onClick={handleClearCutoffFilters}
+                  icon={<IconSearch size={16} />}
+                  onClick={handleSearchCutoffs}
                 >
-                  Limpiar
+                  Buscar
                 </GymButton>
-              )}
-              <GymButton
-                variant="primary"
-                size="sm"
-                icon={<IconDownload size={16} />}
-                onClick={handleDownloadHistoricalCutoffs}
-                disabled={pastDailyCutoffs.length === 0}
-              >
-                Descargar
-              </GymButton>
+                {(cutoffFromDate || cutoffToDate || cutoffEntityType !== 'all' || appliedCutoffFromDate || appliedCutoffToDate) && (
+                  <GymButton
+                    variant="secondary"
+                    size="sm"
+                    icon={<IconX size={15} />}
+                    onClick={handleClearCutoffFilters}
+                  >
+                    Limpiar
+                  </GymButton>
+                )}
+                <GymButton
+                  variant="primary"
+                  size="sm"
+                  icon={<IconDownload size={16} />}
+                  onClick={handleDownloadHistoricalCutoffs}
+                  disabled={pastDailyCutoffs.length === 0}
+                >
+                  Descargar
+                </GymButton>
+              </div>
             </div>
           </div>
 
@@ -1379,7 +1404,7 @@ export default function Finanzas() {
               <div className="flex items-center justify-between bg-[rgba(34,197,94,0.08)] border border-[rgba(34,197,94,0.2)] p-4 rounded-[var(--radius-lg)]">
                 <div>
                   <p className="text-[var(--color-success)] text-xs font-semibold mb-1 uppercase tracking-wide">
-                    Ingresos Acumulados (Días Pasados)
+                    Ingresos Acumulados · {cutoffEntityType === 'gym' ? 'Gimnasio' : cutoffEntityType === 'consultorio' ? 'Consultorio' : cutoffEntityType === 'expenses' ? 'Egresos' : 'General'}
                   </p>
                   <h3 className="text-2xl font-bold text-[var(--color-success)]">
                     {formatCurrency(pastCutoffsTotals.totalIncome)}
@@ -1390,7 +1415,7 @@ export default function Finanzas() {
               <div className="flex items-center justify-between bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.2)] p-4 rounded-[var(--radius-lg)]">
                 <div>
                   <p className="text-red-500 text-xs font-semibold mb-1 uppercase tracking-wide">
-                    Egresos Acumulados (Días Pasados)
+                    Egresos Acumulados · {cutoffEntityType === 'all' ? 'General' : cutoffEntityType === 'expenses' ? 'Egresos' : 'No aplica por área'}
                   </p>
                   <h3 className="text-2xl font-bold text-red-500">
                     {formatCurrency(pastCutoffsTotals.totalExpenses)}
@@ -1411,7 +1436,7 @@ export default function Finanzas() {
                       pastCutoffsTotals.balance >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
                     }`}
                   >
-                    Balance Acumulado (Días Pasados)
+                    Balance Acumulado · {cutoffEntityType === 'gym' ? 'Gimnasio' : cutoffEntityType === 'consultorio' ? 'Consultorio' : cutoffEntityType === 'expenses' ? 'Egresos' : 'General'}
                   </p>
                   <h3
                     className={`text-2xl font-bold ${
