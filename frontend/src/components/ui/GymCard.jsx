@@ -68,16 +68,16 @@ export function GymCard({
       {/* Header */}
       <div
         className={[
-          'flex items-center justify-between px-5 py-4',
+          'flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4',
           s.headerBg,
           onHeaderClick ? 'cursor-pointer select-none hover:brightness-105 transition-all' : ''
         ].join(' ')}
         onClick={onHeaderClick}
       >
-        <div className="flex items-center gap-3">
-          <div className={['w-1.5 h-7 rounded-full', s.accent].join(' ')} />
-          <div>
-            <h3 className={['text-sm md:text-base font-semibold font-[var(--font-display)] tracking-[0.01em]', s.titleColor].join(' ')}>
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className={['w-1.5 h-7 rounded-full shrink-0', s.accent].join(' ')} />
+          <div className="min-w-0">
+            <h3 className={['text-sm md:text-base font-semibold font-[var(--font-display)] tracking-[0.01em] truncate', s.titleColor].join(' ')}>
               {title}
             </h3>
             {subtitle && (
@@ -85,11 +85,11 @@ export function GymCard({
             )}
           </div>
         </div>
-        {headerAction && <div>{headerAction}</div>}
+        {headerAction && <div className="shrink-0">{headerAction}</div>}
       </div>
 
       {/* Body */}
-      <div className={noPadding ? '' : 'p-6'}>
+      <div className={noPadding ? '' : 'p-4 sm:p-6'}>
         {children}
       </div>
     </motion.div>

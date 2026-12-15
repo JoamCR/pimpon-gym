@@ -20,10 +20,10 @@ function buildMonthMatrix(date) {
 const renderEventCard = (ev, onEventClick) => {
   const timeStr = new Date(ev.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const statusDotColor =
-    ev.status === 'confirmada' ? 'bg-[var(--color-success)]' :
-      ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)]' :
-        ev.status === 'realizada' ? 'bg-teal-500' :
-          ev.status === 'en_curso' ? 'bg-amber-500' :
+    ev.status === 'realizada' ? 'bg-[var(--color-success)]' :
+      ev.status === 'confirmada' ? 'bg-sky-500' :
+        ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)]' :
+          ev.status === 'en_curso' || ev.status === 'en_cita' ? 'bg-amber-500' :
             'bg-[var(--color-gold)]';
 
   return (

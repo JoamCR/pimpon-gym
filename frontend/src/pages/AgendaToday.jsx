@@ -234,13 +234,13 @@ export default function AgendaToday() {
                     <button type="button" className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/5" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsEditingEvent(true); setOptionsOpen(false); }}>
                       <IconCalendarTime size={16} /> Editar / Reagendar
                     </button>
-                    <button type="button" className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/5 text-[var(--color-success)]" onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyStatusChange(selectedEvent, 'confirmada'); }}>
+                    <button type="button" className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/5 text-sky-400" onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyStatusChange(selectedEvent, 'confirmada'); }}>
                       <IconCheck size={16} /> Confirmar
                     </button>
                     <button type="button" className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/5 text-[var(--color-danger)]" onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyStatusChange(selectedEvent, 'ausente'); }}>
                       <IconUserX size={16} /> Ausente
                     </button>
-                    <button type="button" className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/5 text-[var(--color-teal)]" onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyStatusChange(selectedEvent, 'realizada'); }}>
+                    <button type="button" className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/5 text-[var(--color-success)]" onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyStatusChange(selectedEvent, 'realizada'); }}>
                       <IconRefresh size={16} /> Concretar
                     </button>
                     <button type="button" className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/5 text-[var(--color-gold)]" onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyStatusChange(selectedEvent, 'espera'); }}>
@@ -300,7 +300,7 @@ export default function AgendaToday() {
                       variant="primary"
                       onClick={() => {
                         setDetailModalOpen(false);
-                        navigate(`/patients/${selectedPatient.id}?tab=consult`);
+                        navigate(`/patients/${selectedPatient.id}?tab=consult&eventId=${selectedEvent.id}`, { state: { eventId: selectedEvent.id } });
                       }}
                     >
                       <IconStethoscope size={18} className="mr-1.5 inline" /> Nueva Consulta

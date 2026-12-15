@@ -9,6 +9,7 @@ const registerPaymentSchema = z.object({
   }),
   subscription_id: z.string().uuid('El ID de suscripción debe ser un UUID válido').optional().nullable(),
   plan_id: z.string().uuid('El ID de plan debe ser un UUID válido').optional().nullable(),
+  agenda_event_id: z.string().uuid('El ID de agenda debe ser un UUID válido').optional().nullable(),
   amount: z.number().positive('El monto del pago debe ser positivo'),
   payment_method: z.enum(['cash', 'transfer', 'card'], {
     errorMap: () => ({ message: 'Método de pago inválido. Debe ser cash, transfer o card' })

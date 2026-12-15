@@ -877,9 +877,9 @@ export default function Statistics() {
         </div>
 
         {/* Subsección 2: Grid de 9 Tarjetas + Tabla Cebra Lateral */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 2xl:grid-cols-12 gap-6 items-start">
           {/* Grid de 9 Tarjetas (Columna Izquierda) */}
-          <div className="lg:col-span-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="2xl:col-span-7 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
             {[
               {
                 id: 'gymOnly',
@@ -1032,9 +1032,9 @@ export default function Statistics() {
         </div>
 
         {/* Subsección 2: Grid de 9 Tarjetas + Tabla Cebra Lateral */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 2xl:grid-cols-12 gap-6 items-start">
           {/* Grid de 9 Tarjetas (Columna Izquierda) */}
-          <div className="lg:col-span-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="2xl:col-span-7 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
             {[
               {
                 id: 'nutritionOnly',

@@ -1,4 +1,5 @@
 const repository = require('./nutrition.repository');
+const agendaRepository = require('../agenda/agenda.repository');
 const { pool } = require('../../lib/database');
 const { createError } = require('../../lib/appError');
 
@@ -142,6 +143,16 @@ const createEvaluation = async (clientId, data, nutritionistId) => {
         }
       }
     }
+
+    // Marcar automáticamente la cita de agenda correspondiente como 'realizada' al concluir la consulta
+    await agendaRepository.completePendingAppointmentForEntity(
+      {
+        patientId: resolvedPatientId,
+        clientId: resolvedClientId,
+        eventId: data.agenda_event_id || null,
+      },
+      dbClient
+    );
     
     await dbClient.query('COMMIT');
     return evaluation;

@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 import { AgendaCalendar } from '../components/ui/AgendaCalendar';
 import { ScheduleAppointmentModal } from '../components/ui/ScheduleAppointmentModal';
 import { PatientDetailsContent, PatientDetailsModal } from '../components/ui/ConsultModal/PatientDetailsModal';
-import { findEnCursoEventToComplete } from '../lib/agendaStatus';
+import { findAppointmentToComplete } from '../lib/agendaStatus';
 
 export default function PatientDetails() {
   const { slug } = useParams();
@@ -175,6 +175,7 @@ export default function PatientDetails() {
       ...payload,
       entity_type: isClientUser ? 'gym' : 'consultorio',
       [isClientUser ? 'client_id' : 'patient_id']: patient.id,
+      agenda_event_id: eventIdFromQuery || undefined,
       is_paid: Boolean(paymentData && Number(paymentData.amount) > 0),
     };
     delete cleanedPayload.paymentData;
@@ -226,6 +227,7 @@ export default function PatientDetails() {
         const paymentPayload = {
           entity_type: isClientUser ? 'gym' : 'consultorio',
           [isClientUser ? 'client_id' : 'patient_id']: patient.id,
+          agenda_event_id: eventIdFromQuery || undefined,
           amount: Number(paymentData.amount),
           payment_method: paymentData.payment_method || 'cash',
           payment_type: 'nutrition_consult',
@@ -237,9 +239,10 @@ export default function PatientDetails() {
         toast.success(hasPlanContent ? 'Consulta y plan guardados exitosamente' : 'Expediente registrado exitosamente');
       }
 
-      const agendaEventToComplete = findEnCursoEventToComplete({
+      const agendaEventToComplete = findAppointmentToComplete({
         events,
         patientId: patient?.id,
+        clientId: patient?.gym_client_id || patient?.client_id || null,
         eventId: eventIdFromQuery,
       });
 
@@ -251,7 +254,7 @@ export default function PatientDetails() {
           });
           toast.success('Cita marcada como concretada en la agenda');
         } catch (agendaError) {
-          console.warn('No se pudo cerrar la cita en curso:', agendaError);
+          console.warn('No se pudo cerrar la cita en la agenda:', agendaError);
         }
       }
 
@@ -273,6 +276,7 @@ export default function PatientDetails() {
     const payload = {
       entity_type: isClientUser ? 'gym' : 'consultorio',
       [isClientUser ? 'client_id' : 'patient_id']: patient.id,
+      agenda_event_id: eventIdFromQuery || undefined,
       amount: Number(paymentForm.amount),
       payment_method: paymentForm.payment_method,
       payment_type: 'nutrition_consult',
@@ -292,6 +296,25 @@ export default function PatientDetails() {
           data: { is_paid: true }
         });
       }
+
+      const agendaEventToComplete = findAppointmentToComplete({
+        events,
+        patientId: patient?.id,
+        clientId: patient?.gym_client_id || patient?.client_id || null,
+        eventId: eventIdFromQuery,
+      });
+
+      if (agendaEventToComplete) {
+        try {
+          await updateAgendaMutation.mutateAsync({
+            id: agendaEventToComplete.id,
+            payload: { status: 'realizada' },
+          });
+        } catch (agendaError) {
+          console.warn('No se pudo cerrar la cita al cobrar consulta:', agendaError);
+        }
+      }
+
       toast.success(`Pago de consulta ($${payload.amount} MXN) registrado exitosamente`);
       setPaymentForm({ amount: '', payment_method: 'cash', notes: '', evaluation_id: null });
       setActiveTab('history');

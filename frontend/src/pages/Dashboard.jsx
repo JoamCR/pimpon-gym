@@ -251,7 +251,7 @@ export default function Dashboard() {
       />
 
       {/* TARJETAS DEL DASHBOARD */}
-      <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
         {/* 1. Clientes Activos */}
         <div onClick={() => toggleSection('active')} className={`cursor-pointer transition-transform hover:scale-[1.02] ${expandedSection === 'active' ? 'ring-2 ring-[var(--color-success)] rounded-[var(--radius-lg)]' : ''}`}>
           <GymCard title="Clientes Activos" subtitle="Con anualidad y mensualidad" variant="success" className="h-full">

@@ -268,9 +268,9 @@ export default function Layout() {
         </button>
       )}
 
-      {/* NAVEGACIÓN MÓVIL Y TABLET HORIZONTAL EN LA PARTE SUPERIOR (Solo en pantallas pequeñas/medianas < lg) */}
+      {/* NAVEGACIÓN MÓVIL Y TABLET HORIZONTAL EN LA PARTE SUPERIOR (Móviles y Tablets hasta < xl / iPad Pro 13" vertical) */}
       {!isNavHidden && (
-        <div className="block lg:hidden shrink-0 border-b sticky top-0 z-40">
+        <div className="block xl:hidden shrink-0 border-b sticky top-0 z-40">
           <header className={`flex flex-col backdrop-blur-md ${isLightMode ? 'bg-white/95 border-[var(--color-border)]' : 'bg-black/95 border-white/10 text-white'}`}>
             {/* Encabezado superior con título y acciones */}
             <div className="flex justify-between items-center px-4 py-2.5 border-b border-[var(--color-border)]/30">
@@ -321,11 +321,11 @@ export default function Layout() {
         </div>
       )}
 
-      {/* CONTENIDO PRINCIPAL Y BARRA LATERAL (LG EN ADELANTE) */}
-      <div className="flex flex-1">
-        {/* BARRA LATERAL: Visible solo en monitores de escritorio (lg+) si no está oculta */}
+      {/* CONTENIDO PRINCIPAL Y BARRA LATERAL (XL EN ADELANTE: Escritorio e iPad Pro Horizontal) */}
+      <div className="flex flex-1 min-w-0">
+        {/* BARRA LATERAL: Visible solo en pantallas amplias (xl: 1280px+) si no está oculta */}
         {!isNavHidden && (
-          <aside className={`hidden lg:flex lg:w-64 shrink-0 sticky top-0 h-screen flex-col shadow-[0_20px_60px_-40px_rgba(0,0,0,0.6)] border-r ${isLightMode ? 'bg-white border-[var(--color-border)] text-[var(--color-text)]' : 'bg-[var(--color-navy)] border-transparent text-white'}`}>
+          <aside className={`hidden xl:flex xl:w-64 shrink-0 sticky top-0 h-screen flex-col shadow-[0_20px_60px_-40px_rgba(0,0,0,0.6)] border-r ${isLightMode ? 'bg-white border-[var(--color-border)] text-[var(--color-text)]' : 'bg-[var(--color-navy)] border-transparent text-white'}`}>
             <div className={`p-6 border-b shrink-0 flex justify-between items-center ${isLightMode ? 'border-[var(--color-border)]' : 'border-white/10'}`}>
               <h2 className={`text-2xl font-display font-bold ${isLightMode ? 'text-[var(--color-gold)]' : 'text-white'} tracking-wide`}>Pimpon</h2>
               <button

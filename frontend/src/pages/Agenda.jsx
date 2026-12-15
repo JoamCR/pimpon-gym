@@ -239,7 +239,7 @@ export default function Agenda() {
 
     const renderEventCard = (ev, showDetails = false) => {
       const typeColor = ev.event_type === 'cita' ? 'border-l-4 border-[var(--color-success)]' : ev.event_type === 'reunion' ? 'border-l-4 border-[var(--color-teal)]' : ev.event_type === 'videollamada' ? 'border-l-4 border-[var(--color-gold)]' : 'border-l-4 border-[var(--color-amber)]';
-      const statusBg = ev.status === 'confirmada' ? 'bg-[var(--color-success)] text-white' : ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)] text-white' : ev.status === 'realizada' ? 'bg-teal-600 text-white' : ev.status === 'en_curso' ? 'bg-amber-600 text-white' : ev.status === 'espera' ? 'bg-orange-500 text-white' : 'bg-[var(--color-card-alt)] text-[var(--color-text)]';
+      const statusBg = ev.status === 'realizada' ? 'bg-[var(--color-success)] text-white' : ev.status === 'confirmada' ? 'bg-sky-600 text-white' : ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)] text-white' : ev.status === 'en_curso' || ev.status === 'en_cita' ? 'bg-amber-600 text-white' : ev.status === 'espera' ? 'bg-orange-500 text-white' : 'bg-[var(--color-card-alt)] text-[var(--color-text)]';
 
       return (
         <button key={ev.id} onClick={(e) => { e.stopPropagation(); openDetails(ev); }} className={`w-full text-left rounded px-2 py-1.5 border ${typeColor} border-[var(--color-border)] ${statusBg} text-xs mb-1 hover:brightness-110 flex flex-col gap-1`}>
@@ -305,7 +305,7 @@ export default function Agenda() {
           <div className="space-y-3">
             {dayEvents.map(ev => {
               const typeColor = ev.event_type === 'cita' ? 'border-l-4 border-[var(--color-success)]' : ev.event_type === 'reunion' ? 'border-l-4 border-[var(--color-teal)]' : ev.event_type === 'videollamada' ? 'border-l-4 border-[var(--color-gold)]' : 'border-l-4 border-[var(--color-amber)]';
-              const statusBg = ev.status === 'confirmada' ? 'bg-[var(--color-success)] text-white' : ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)] text-white' : ev.status === 'realizada' ? 'bg-teal-600 text-white' : ev.status === 'en_curso' ? 'bg-amber-600 text-white' : ev.status === 'espera' ? 'bg-orange-500 text-white' : 'bg-[var(--color-card)] text-[var(--color-text)]';
+              const statusBg = ev.status === 'realizada' ? 'bg-[var(--color-success)] text-white' : ev.status === 'confirmada' ? 'bg-sky-600 text-white' : ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)] text-white' : ev.status === 'en_curso' || ev.status === 'en_cita' ? 'bg-amber-600 text-white' : ev.status === 'espera' ? 'bg-orange-500 text-white' : 'bg-[var(--color-card)] text-[var(--color-text)]';
 
               return (
                 <div key={ev.id} onClick={(e) => { e.stopPropagation(); openDetails(ev); }} className={`flex flex-col sm:flex-row p-4 rounded border ${typeColor} border-[var(--color-border)] ${statusBg} items-start sm:items-center justify-between gap-4 hover:brightness-110 transition-all cursor-pointer`}>
@@ -339,7 +339,7 @@ export default function Agenda() {
         {events.map(ev => {
           const patient = ev.patient_id ? patients.find(p => p.id === ev.patient_id) : null;
           const typeColor = ev.event_type === 'cita' ? 'border-l-4 border-[var(--color-success)]' : ev.event_type === 'reunion' ? 'border-l-4 border-[var(--color-teal)]' : ev.event_type === 'videollamada' ? 'border-l-4 border-[var(--color-gold)]' : 'border-l-4 border-[var(--color-amber)]';
-          const statusBg = ev.status === 'confirmada' ? 'bg-[var(--color-success)] text-white' : ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)] text-white' : ev.status === 'realizada' ? 'bg-teal-600 text-white' : ev.status === 'en_curso' ? 'bg-amber-600 text-white' : ev.status === 'espera' ? 'bg-orange-500 text-white' : 'bg-[var(--color-card)] text-[var(--color-text)]';
+          const statusBg = ev.status === 'realizada' ? 'bg-[var(--color-success)] text-white' : ev.status === 'confirmada' ? 'bg-sky-600 text-white' : ev.status === 'cancelada' || ev.status === 'ausente' ? 'bg-[var(--color-danger)] text-white' : ev.status === 'en_curso' || ev.status === 'en_cita' ? 'bg-amber-600 text-white' : ev.status === 'espera' ? 'bg-orange-500 text-white' : 'bg-[var(--color-card)] text-[var(--color-text)]';
 
           return (
             <div key={ev.id} onClick={(e) => { e.stopPropagation(); openDetails(ev); }} className={`flex flex-col sm:flex-row p-4 rounded border ${typeColor} border-[var(--color-border)] ${statusBg} items-start sm:items-center justify-between gap-4 hover:brightness-110 transition-all cursor-pointer`}>
@@ -512,7 +512,7 @@ export default function Agenda() {
                       variant="primary"
                       onClick={() => {
                         setDetailModalOpen(false);
-                        navigate(`/patients/${selectedPatient.id}?tab=consult`);
+                        navigate(`/patients/${selectedPatient.id}?tab=consult&eventId=${selectedEvent.id}`, { state: { eventId: selectedEvent.id } });
                       }}
                     >
                       <IconStethoscope size={18} className="mr-1 inline" /> Nueva Consulta

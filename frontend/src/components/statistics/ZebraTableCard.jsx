@@ -11,7 +11,7 @@ export function ZebraTableCard({
   hoverClass = 'hover:bg-[rgba(15,62,96,0.08)]'
 }) {
   return (
-    <div className="lg:col-span-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden shadow-sm sticky top-6">
+    <div className="2xl:col-span-5 min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden shadow-sm sticky top-6">
       <div className="bg-[var(--color-surface)] p-4 border-b border-[var(--color-border)] flex items-center justify-between">
         <h4 className="font-bold text-[var(--color-text)] flex items-center gap-2 text-sm">
           <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-secondary)]" />

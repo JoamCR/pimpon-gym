@@ -87,19 +87,20 @@ export const TodayAgendaList = ({
 
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'confirmada':
+      case 'realizada':
         return (
           <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-[var(--color-success)]/15 text-[var(--color-success)] border border-[var(--color-success)]/30 flex items-center gap-0.5">
+            <IconCheck size={10} /> Realizada
+          </span>
+        );
+      case 'confirmada':
+        return (
+          <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center gap-0.5">
             <IconCheck size={10} /> Confirmada
           </span>
         );
-      case 'realizada':
-        return (
-          <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-[var(--color-teal)]/15 text-[var(--color-teal)] border border-[var(--color-teal)]/30 flex items-center gap-0.5">
-            <IconRefresh size={10} /> Realizada
-          </span>
-        );
       case 'en_curso':
+      case 'en_cita':
         return (
           <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-[var(--color-warning)]/15 text-[var(--color-warning)] border border-[var(--color-warning)]/30 animate-pulse flex items-center gap-0.5">
             <IconClock size={10} /> En Curso
@@ -133,17 +134,13 @@ export const TodayAgendaList = ({
     }
   };
 
-  const getTypeColor = (type) => {
-    switch (type) {
-      case 'cita':
-        return 'border-l-4 border-l-[var(--color-success)]';
-      case 'reunion':
-        return 'border-l-4 border-l-[var(--color-secondary)]';
-      case 'videollamada':
-        return 'border-l-4 border-l-[var(--color-gold)]';
-      default:
-        return 'border-l-4 border-l-[var(--color-accent)]';
-    }
+  const getEventIndicatorColor = (ev) => {
+    if (ev.status === 'realizada') return 'border-l-4 border-l-[var(--color-success)]';
+    if (ev.status === 'confirmada') return 'border-l-4 border-l-sky-500';
+    if (ev.status === 'en_curso' || ev.status === 'en_cita') return 'border-l-4 border-l-amber-500';
+    if (ev.status === 'cancelada' || ev.status === 'ausente') return 'border-l-4 border-l-[var(--color-danger)]';
+    if (ev.status === 'espera') return 'border-l-4 border-l-[var(--color-gold)]';
+    return 'border-l-4 border-l-[var(--color-gold)]';
   };
 
   return (
@@ -233,8 +230,8 @@ export const TodayAgendaList = ({
               <div
                 key={ev.id}
                 onClick={() => onEventClick(ev)}
-                className={`group relative p-2.5 rounded-[var(--radius-md)] bg-[var(--color-card-alt)] hover:bg-[var(--color-border)]/40 border border-[var(--color-border)] ${getTypeColor(
-                  ev.event_type
+                className={`group relative p-2.5 rounded-[var(--radius-md)] bg-[var(--color-card-alt)] hover:bg-[var(--color-border)]/40 border border-[var(--color-border)] ${getEventIndicatorColor(
+                  ev
                 )} transition-all cursor-pointer shadow-sm`}
               >
                 <div className="flex justify-between items-start gap-1.5">
@@ -280,7 +277,7 @@ export const TodayAgendaList = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            navigate(`/patients/${patient.id}?tab=consult`);
+                            navigate(`/patients/${patient.id}?tab=consult&eventId=${ev.id}`, { state: { eventId: ev.id } });
                           }}
                           className="p-1 px-1.5 rounded-[var(--radius-sm)] bg-[var(--color-secondary)]/15 hover:bg-[var(--color-secondary)]/30 text-[var(--color-secondary)] border border-[var(--color-secondary)]/30 transition-colors flex items-center gap-1 text-[10px] font-bold"
                           title={`Ir a Nueva Consulta de ${patient.first_name}`}
@@ -299,10 +296,10 @@ export const TodayAgendaList = ({
                                 e.stopPropagation();
                                 onStatusChange(ev, 'confirmada');
                               }}
-                              className="p-1 rounded bg-[var(--color-success)]/10 hover:bg-[var(--color-success)]/25 text-[var(--color-success)] transition-colors"
+                              className="p-1 rounded bg-sky-500/10 hover:bg-sky-500/25 text-sky-400 transition-colors"
                               title="Confirmar"
                             >
-                              <IconCheck size={12} />
+                              <IconRefresh size={12} />
                             </button>
                           )}
                           {ev.status !== 'realizada' && (
@@ -312,10 +309,10 @@ export const TodayAgendaList = ({
                                 e.stopPropagation();
                                 onStatusChange(ev, 'realizada');
                               }}
-                              className="p-1 rounded bg-[var(--color-teal)]/10 hover:bg-[var(--color-teal)]/25 text-[var(--color-teal)] transition-colors"
+                              className="p-1 rounded bg-[var(--color-success)]/15 hover:bg-[var(--color-success)]/30 text-[var(--color-success)] transition-colors"
                               title="Concretar/Realizada"
                             >
-                              <IconRefresh size={12} />
+                              <IconCheck size={12} />
                             </button>
                           )}
                         </div>

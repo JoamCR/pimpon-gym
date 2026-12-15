@@ -31,7 +31,7 @@ export const useCreateAgenda = () => {
       }
       return data;
     },
-    onSuccess: () => qc.invalidateQueries(['agenda'])
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agenda'] })
   });
 };
 
@@ -47,7 +47,7 @@ export const useUpdateAgenda = () => {
       if (!res.ok) throw new Error(data.error || 'Error al actualizar evento');
       return data;
     },
-    onSuccess: () => qc.invalidateQueries(['agenda'])
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agenda'] })
   });
 };
 

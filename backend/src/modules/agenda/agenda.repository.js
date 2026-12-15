@@ -123,6 +123,61 @@ const findOverlappingEvents = async (start_at, end_at, excludeEventId = null) =>
   return res.rows;
 };
 
+/**
+ * Marca automáticamente como 'realizada' la cita pendiente del paciente/cliente al concluir o cobrar su consulta.
+ * Prioriza:
+ *  1) El eventId exacto si viene especificado y no está cancelada/ausente/realizada.
+ *  2) Alguna cita 'en_curso' o 'en_cita' activa del paciente/cliente.
+ *  3) La cita pendiente del día de hoy (en horario America/Mexico_City) del paciente/cliente.
+ */
+const completePendingAppointmentForEntity = async (
+  { patientId = null, clientId = null, eventId = null } = {},
+  dbClient = null
+) => {
+  const executor = dbClient || { query };
+
+  if (eventId) {
+    const byIdRes = await executor.query(
+      `UPDATE agenda
+       SET status = 'realizada'
+       WHERE id = $1
+         AND COALESCE(status, 'programada') NOT IN ('cancelada', 'ausente', 'realizada')
+       RETURNING *`,
+      [eventId]
+    );
+    if (byIdRes.rows.length > 0) {
+      return byIdRes.rows[0];
+    }
+  }
+
+  const ids = [...new Set([patientId, clientId].filter(Boolean))];
+  if (ids.length === 0) return null;
+
+  const findRes = await executor.query(
+    `SELECT id
+     FROM agenda
+     WHERE (patient_id = ANY($1::uuid[]) OR client_id = ANY($1::uuid[]))
+       AND COALESCE(status, 'programada') NOT IN ('cancelada', 'ausente', 'realizada')
+       AND (
+         status IN ('en_curso', 'en_cita')
+         OR (start_at AT TIME ZONE 'America/Mexico_City')::date = (CURRENT_TIMESTAMP AT TIME ZONE 'America/Mexico_City')::date
+       )
+     ORDER BY
+       CASE WHEN status IN ('en_curso', 'en_cita') THEN 0 ELSE 1 END ASC,
+       ABS(EXTRACT(EPOCH FROM (start_at - CURRENT_TIMESTAMP))) ASC
+     LIMIT 1`,
+    [ids]
+  );
+
+  if (findRes.rows.length === 0) return null;
+
+  const updateRes = await executor.query(
+    `UPDATE agenda SET status = 'realizada' WHERE id = $1 RETURNING *`,
+    [findRes.rows[0].id]
+  );
+  return updateRes.rows[0] || null;
+};
+
 module.exports = {
   createEvent,
   getEvents,
@@ -130,4 +185,5 @@ module.exports = {
   updateEvent,
   deleteEvent,
   findOverlappingEvents,
+  completePendingAppointmentForEntity,
 };

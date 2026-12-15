@@ -91,7 +91,9 @@ export const useCreatePayment = () => {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries(['patients']);
+      qc.invalidateQueries({ queryKey: ['patients'] });
+      qc.invalidateQueries({ queryKey: ['agenda'] });
+      qc.invalidateQueries({ queryKey: ['payments'] });
     }
   });
 };

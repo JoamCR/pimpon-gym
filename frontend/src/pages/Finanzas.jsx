@@ -538,97 +538,113 @@ export default function Finanzas() {
           FINANZAS DEL MES Y FINANZAS DEL DÍA — Balance general
           ══════════════════════════════════════════════════════════════════════ */}
       {isOwnerOrAdmin && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
           {/* Finanzas del Mes */}
           <GymCard title="Finanzas del Mes" variant="default">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {/* Ingresos */}
               <div
                 onClick={scrollToIncome}
-                className="flex items-center justify-between bg-[rgba(34,197,94,0.08)] border border-[rgba(34,197,94,0.2)] p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(34,197,94,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
+                className="flex items-center justify-between gap-2 min-w-0 overflow-hidden bg-[rgba(34,197,94,0.08)] border border-[rgba(34,197,94,0.2)] p-3.5 sm:p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(34,197,94,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
                 title="Clic para ir a la lista de Ingresos"
               >
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-[var(--color-success)] text-xs font-semibold mb-1 uppercase tracking-wide flex items-center gap-1">
                     Ingresos <span className="text-[10px] opacity-75 group-hover:translate-y-0.5 transition-transform">↓</span>
                   </p>
-                  <h3 className="text-xl xl:text-2xl font-bold text-[var(--color-success)]">{formatCurrency(totalAmount)}</h3>
+                  <h3 className="text-lg sm:text-xl xl:text-2xl font-bold text-[var(--color-success)] truncate" title={formatCurrency(totalAmount)}>
+                    {formatCurrency(totalAmount)}
+                  </h3>
                 </div>
-                <IconArrowUp size={28} className="text-[var(--color-success)] opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
+                <IconArrowUp size={24} className="text-[var(--color-success)] opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
               </div>
               {/* Egresos */}
               <div
                 onClick={scrollToExpenses}
-                className="flex items-center justify-between bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.2)] p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(220,38,38,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
+                className="flex items-center justify-between gap-2 min-w-0 overflow-hidden bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.2)] p-3.5 sm:p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(220,38,38,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
                 title="Clic para ir a la lista de Egresos"
               >
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-red-500 text-xs font-semibold mb-1 uppercase tracking-wide flex items-center gap-1">
                     Egresos <span className="text-[10px] opacity-75 group-hover:translate-y-0.5 transition-transform">↓</span>
                   </p>
-                  <h3 className="text-xl xl:text-2xl font-bold text-red-500">{formatCurrency(totalExpenses)}</h3>
+                  <h3 className="text-lg sm:text-xl xl:text-2xl font-bold text-red-500 truncate" title={formatCurrency(totalExpenses)}>
+                    {formatCurrency(totalExpenses)}
+                  </h3>
                 </div>
-                <IconArrowDown size={28} className="text-red-500 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
+                <IconArrowDown size={24} className="text-red-500 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
               </div>
               {/* Balance */}
-              <div className={`flex items-center justify-between p-4 rounded-[var(--radius-lg)] border ${(totalAmount - totalExpenses) >= 0
+              <div className={`flex items-center justify-between gap-2 min-w-0 overflow-hidden p-3.5 sm:p-4 rounded-[var(--radius-lg)] border ${(totalAmount - totalExpenses) >= 0
                   ? 'bg-[rgba(34,197,94,0.05)] border-[rgba(34,197,94,0.15)]'
                   : 'bg-[rgba(220,38,38,0.05)] border-[rgba(220,38,38,0.15)]'
                 }`}>
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className={`text-xs font-semibold mb-1 uppercase tracking-wide ${(totalAmount - totalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
                     }`}>Balance</p>
-                  <h3 className={`text-xl xl:text-2xl font-bold ${(totalAmount - totalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
-                    }`}>{formatCurrency(totalAmount - totalExpenses)}</h3>
+                  <h3
+                    className={`text-lg sm:text-xl xl:text-2xl font-bold truncate ${(totalAmount - totalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'}`}
+                    title={formatCurrency(totalAmount - totalExpenses)}
+                  >
+                    {formatCurrency(totalAmount - totalExpenses)}
+                  </h3>
                 </div>
-                <IconScale size={28} className={`opacity-70 shrink-0 ${(totalAmount - totalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'}`} />
+                <IconScale size={24} className={`opacity-70 shrink-0 ${(totalAmount - totalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'}`} />
               </div>
             </div>
           </GymCard>
 
           {/* Finanzas del Día */}
           <GymCard title="Finanzas del Día" variant="default">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {/* Ingresos del Día */}
               <div
                 onClick={scrollToDailyIncome}
-                className="flex items-center justify-between bg-[rgba(34,197,94,0.08)] border border-[rgba(34,197,94,0.2)] p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(34,197,94,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
+                className="flex items-center justify-between gap-2 min-w-0 overflow-hidden bg-[rgba(34,197,94,0.08)] border border-[rgba(34,197,94,0.2)] p-3.5 sm:p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(34,197,94,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
                 title="Clic para ir a la lista de Ingresos del Día"
               >
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-[var(--color-success)] text-xs font-semibold mb-1 uppercase tracking-wide flex items-center gap-1">
                     Ingresos <span className="text-[10px] opacity-75 group-hover:translate-y-0.5 transition-transform">↓</span>
                   </p>
-                  <h3 className="text-xl xl:text-2xl font-bold text-[var(--color-success)]">{formatCurrency(dailyTotalAmount)}</h3>
+                  <h3 className="text-lg sm:text-xl xl:text-2xl font-bold text-[var(--color-success)] truncate" title={formatCurrency(dailyTotalAmount)}>
+                    {formatCurrency(dailyTotalAmount)}
+                  </h3>
                 </div>
-                <IconArrowUp size={28} className="text-[var(--color-success)] opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
+                <IconArrowUp size={24} className="text-[var(--color-success)] opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
               </div>
               {/* Egresos del Día */}
               <div
                 onClick={scrollToDailyExpenses}
-                className="flex items-center justify-between bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.2)] p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(220,38,38,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
+                className="flex items-center justify-between gap-2 min-w-0 overflow-hidden bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.2)] p-3.5 sm:p-4 rounded-[var(--radius-lg)] cursor-pointer hover:bg-[rgba(220,38,38,0.14)] hover:scale-[1.01] transition-all shadow-xs group"
                 title="Clic para ir a la lista de Egresos del Día"
               >
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-red-500 text-xs font-semibold mb-1 uppercase tracking-wide flex items-center gap-1">
                     Egresos <span className="text-[10px] opacity-75 group-hover:translate-y-0.5 transition-transform">↓</span>
                   </p>
-                  <h3 className="text-xl xl:text-2xl font-bold text-red-500">{formatCurrency(dailyTotalExpenses)}</h3>
+                  <h3 className="text-lg sm:text-xl xl:text-2xl font-bold text-red-500 truncate" title={formatCurrency(dailyTotalExpenses)}>
+                    {formatCurrency(dailyTotalExpenses)}
+                  </h3>
                 </div>
-                <IconArrowDown size={28} className="text-red-500 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
+                <IconArrowDown size={24} className="text-red-500 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
               </div>
               {/* Balance del Día */}
-              <div className={`flex items-center justify-between p-4 rounded-[var(--radius-lg)] border ${(dailyTotalAmount - dailyTotalExpenses) >= 0
+              <div className={`flex items-center justify-between gap-2 min-w-0 overflow-hidden p-3.5 sm:p-4 rounded-[var(--radius-lg)] border ${(dailyTotalAmount - dailyTotalExpenses) >= 0
                   ? 'bg-[rgba(34,197,94,0.05)] border-[rgba(34,197,94,0.15)]'
                   : 'bg-[rgba(220,38,38,0.05)] border-[rgba(220,38,38,0.15)]'
                 }`}>
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className={`text-xs font-semibold mb-1 uppercase tracking-wide ${(dailyTotalAmount - dailyTotalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
                     }`}>Balance</p>
-                  <h3 className={`text-xl xl:text-2xl font-bold ${(dailyTotalAmount - dailyTotalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
-                    }`}>{formatCurrency(dailyTotalAmount - dailyTotalExpenses)}</h3>
+                  <h3
+                    className={`text-lg sm:text-xl xl:text-2xl font-bold truncate ${(dailyTotalAmount - dailyTotalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'}`}
+                    title={formatCurrency(dailyTotalAmount - dailyTotalExpenses)}
+                  >
+                    {formatCurrency(dailyTotalAmount - dailyTotalExpenses)}
+                  </h3>
                 </div>
-                <IconScale size={28} className={`opacity-70 shrink-0 ${(dailyTotalAmount - dailyTotalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'}`} />
+                <IconScale size={24} className={`opacity-70 shrink-0 ${(dailyTotalAmount - dailyTotalExpenses) >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'}`} />
               </div>
             </div>
           </GymCard>
@@ -638,9 +654,9 @@ export default function Finanzas() {
       {/* ══════════════════════════════════════════════════════════════════════
           SECCIÓN DE INGRESOS (MES Y DÍA)
           ══════════════════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6 items-start">
         {/* Ingresos del Mes */}
-        <div ref={incomeRef} className="scroll-mt-6">
+        <div ref={incomeRef} className="scroll-mt-6 min-w-0">
           <GymCard
             title="Ingresos"
             subtitle={history.length > 10 ? (showAllIncome ? `Mostrando todos (${history.length} registros)` : `Mostrando 10 de ${history.length} registros`) : undefined}
@@ -653,7 +669,7 @@ export default function Finanzas() {
                     e.stopPropagation();
                     setShowAllIncome((prev) => !prev);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition whitespace-nowrap shrink-0"
                   title={showAllIncome ? "Mostrar 10 registros" : "Mostrar todos los registros"}
                 >
                   {showAllIncome ? (
@@ -802,7 +818,7 @@ export default function Finanzas() {
         </div>
 
         {/* Ingresos del Día */}
-        <div ref={dailyIncomeRef} className="scroll-mt-6">
+        <div ref={dailyIncomeRef} className="scroll-mt-6 min-w-0">
           <GymCard
             title="Ingresos del Día"
             subtitle={dailyHistory.length > 10 ? (showAllDailyIncome ? `Mostrando todos (${dailyHistory.length} registros)` : `Mostrando 10 de ${dailyHistory.length} registros`) : undefined}
@@ -815,7 +831,7 @@ export default function Finanzas() {
                     e.stopPropagation();
                     setShowAllDailyIncome((prev) => !prev);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition whitespace-nowrap shrink-0"
                   title={showAllDailyIncome ? "Mostrar 10 registros" : "Mostrar todos los registros"}
                 >
                   {showAllDailyIncome ? (
@@ -967,9 +983,9 @@ export default function Finanzas() {
       {/* ══════════════════════════════════════════════════════════════════════
           SECCIÓN DE EGRESOS (MES Y DÍA)
           ══════════════════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6 items-start">
         {/* Egresos del Mes */}
-        <div ref={expensesRef} className="scroll-mt-6">
+        <div ref={expensesRef} className="scroll-mt-6 min-w-0">
           <GymCard
             title="Egresos"
             subtitle={expenses.length > 10 ? (showAllExpenses ? `Mostrando todos (${expenses.length} registros)` : `Mostrando 10 de ${expenses.length} registros`) : undefined}
@@ -982,7 +998,7 @@ export default function Finanzas() {
                     e.stopPropagation();
                     setShowAllExpenses((prev) => !prev);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition whitespace-nowrap shrink-0"
                   title={showAllExpenses ? "Mostrar 10 registros" : "Mostrar todos los registros"}
                 >
                   {showAllExpenses ? (
@@ -1124,7 +1140,7 @@ export default function Finanzas() {
         </div>
 
         {/* Egresos del Día */}
-        <div ref={dailyExpensesRef} className="scroll-mt-6">
+        <div ref={dailyExpensesRef} className="scroll-mt-6 min-w-0">
           <GymCard
             title="Egresos del Día"
             subtitle={dailyExpenses.length > 10 ? (showAllDailyExpenses ? `Mostrando todos (${dailyExpenses.length} registros)` : `Mostrando 10 de ${dailyExpenses.length} registros`) : undefined}
@@ -1137,7 +1153,7 @@ export default function Finanzas() {
                     e.stopPropagation();
                     setShowAllDailyExpenses((prev) => !prev);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                  className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition whitespace-nowrap shrink-0"
                   title={showAllDailyExpenses ? "Mostrar 10 registros" : "Mostrar todos los registros"}
                 >
                   {showAllDailyExpenses ? (
@@ -1300,7 +1316,7 @@ export default function Finanzas() {
                 e.stopPropagation();
                 setShowAllPastCutoffs((prev) => !prev);
               }}
-              className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+              className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-white/10 hover:bg-white/20 text-white transition whitespace-nowrap shrink-0"
               title={showAllPastCutoffs ? 'Mostrar 10 días' : 'Mostrar todos los días'}
             >
               {showAllPastCutoffs ? (
@@ -1400,37 +1416,37 @@ export default function Finanzas() {
 
           {/* Resumen acumulado de los días pasados listados */}
           {isOwnerOrAdmin && pastDailyCutoffs.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="flex items-center justify-between bg-[rgba(34,197,94,0.08)] border border-[rgba(34,197,94,0.2)] p-4 rounded-[var(--radius-lg)]">
-                <div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="flex items-center justify-between gap-2 min-w-0 overflow-hidden bg-[rgba(34,197,94,0.08)] border border-[rgba(34,197,94,0.2)] p-4 rounded-[var(--radius-lg)]">
+                <div className="min-w-0 flex-1">
                   <p className="text-[var(--color-success)] text-xs font-semibold mb-1 uppercase tracking-wide">
                     Ingresos Acumulados · {cutoffEntityType === 'gym' ? 'Gimnasio' : cutoffEntityType === 'consultorio' ? 'Consultorio' : cutoffEntityType === 'expenses' ? 'Egresos' : 'General'}
                   </p>
-                  <h3 className="text-2xl font-bold text-[var(--color-success)]">
+                  <h3 className="text-xl xl:text-2xl font-bold text-[var(--color-success)] truncate" title={formatCurrency(pastCutoffsTotals.totalIncome)}>
                     {formatCurrency(pastCutoffsTotals.totalIncome)}
                   </h3>
                 </div>
-                <IconArrowUp size={30} className="text-[var(--color-success)] opacity-75" />
+                <IconArrowUp size={28} className="text-[var(--color-success)] opacity-75 shrink-0" />
               </div>
-              <div className="flex items-center justify-between bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.2)] p-4 rounded-[var(--radius-lg)]">
-                <div>
+              <div className="flex items-center justify-between gap-2 min-w-0 overflow-hidden bg-[rgba(220,38,38,0.08)] border border-[rgba(220,38,38,0.2)] p-4 rounded-[var(--radius-lg)]">
+                <div className="min-w-0 flex-1">
                   <p className="text-red-500 text-xs font-semibold mb-1 uppercase tracking-wide">
                     Egresos Acumulados · {cutoffEntityType === 'all' ? 'General' : cutoffEntityType === 'expenses' ? 'Egresos' : 'No aplica por área'}
                   </p>
-                  <h3 className="text-2xl font-bold text-red-500">
+                  <h3 className="text-xl xl:text-2xl font-bold text-red-500 truncate" title={formatCurrency(pastCutoffsTotals.totalExpenses)}>
                     {formatCurrency(pastCutoffsTotals.totalExpenses)}
                   </h3>
                 </div>
-                <IconArrowDown size={30} className="text-red-500 opacity-75" />
+                <IconArrowDown size={28} className="text-red-500 opacity-75 shrink-0" />
               </div>
               <div
-                className={`flex items-center justify-between p-4 rounded-[var(--radius-lg)] border ${
+                className={`flex items-center justify-between gap-2 min-w-0 overflow-hidden p-4 rounded-[var(--radius-lg)] border ${
                   pastCutoffsTotals.balance >= 0
                     ? 'bg-[rgba(34,197,94,0.05)] border-[rgba(34,197,94,0.15)]'
                     : 'bg-[rgba(220,38,38,0.05)] border-[rgba(220,38,38,0.15)]'
                 }`}
               >
-                <div>
+                <div className="min-w-0 flex-1">
                   <p
                     className={`text-xs font-semibold mb-1 uppercase tracking-wide ${
                       pastCutoffsTotals.balance >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
@@ -1439,16 +1455,17 @@ export default function Finanzas() {
                     Balance Acumulado · {cutoffEntityType === 'gym' ? 'Gimnasio' : cutoffEntityType === 'consultorio' ? 'Consultorio' : cutoffEntityType === 'expenses' ? 'Egresos' : 'General'}
                   </p>
                   <h3
-                    className={`text-2xl font-bold ${
+                    className={`text-xl xl:text-2xl font-bold truncate ${
                       pastCutoffsTotals.balance >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
                     }`}
+                    title={formatCurrency(pastCutoffsTotals.balance)}
                   >
                     {formatCurrency(pastCutoffsTotals.balance)}
                   </h3>
                 </div>
                 <IconScale
-                  size={30}
-                  className={`opacity-75 ${
+                  size={28}
+                  className={`opacity-75 shrink-0 ${
                     pastCutoffsTotals.balance >= 0 ? 'text-[var(--color-success)]' : 'text-red-500'
                   }`}
                 />

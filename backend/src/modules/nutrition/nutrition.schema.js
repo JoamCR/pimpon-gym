@@ -33,6 +33,7 @@ const coerceBool = z.preprocess((val) => {
 const createEvaluationSchema = z.object({
   client_id: coerceUuid,
   patient_id: coerceUuid,
+  agenda_event_id: coerceUuid,
   entity_type: z.enum(['gym', 'consultorio'], {
     errorMap: () => ({ message: 'El tipo de entidad debe ser gym o consultorio' })
   }),
@@ -91,6 +92,7 @@ const updateEvaluationSchema = createEvaluationSchema.partial();
 const createExercisePlanSchema = z.object({
   client_id: coerceUuid,
   patient_id: coerceUuid,
+  agenda_event_id: coerceUuid,
   entity_type: z.enum(['gym', 'consultorio'], {
     errorMap: () => ({ message: 'El tipo de entidad debe ser gym o consultorio' })
   }),

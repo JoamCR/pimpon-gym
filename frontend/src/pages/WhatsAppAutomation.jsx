@@ -545,7 +545,7 @@ export default function WhatsAppAutomation() {
           </div>
 
           {/* TARJETAS FIJAS EN GRID CON ÍCONOS TABLER NATIVOS */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
             {pendingGroups.map((group) => {
               const selectedSet = selectedItemsMap[group.id] || new Set();
               const allSelected = group.items.length > 0 && selectedSet.size === group.items.length;

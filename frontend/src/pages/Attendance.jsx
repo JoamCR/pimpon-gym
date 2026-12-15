@@ -97,7 +97,7 @@ export default function Attendance() {
         subtitle="Controla la asistencia diaria y los check-outs desde un tablero moderno."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
         <div className="space-y-6">
           <style>{`
             @keyframes scanLine {

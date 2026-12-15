@@ -1,4 +1,5 @@
 const repository = require('./payments.repository');
+const agendaRepository = require('../agenda/agenda.repository');
 const { pool } = require('../../lib/database');
 const { createError } = require('../../lib/appError');
 
@@ -24,19 +25,25 @@ const registerPayment = async (data, registeredBy) => {
     
     // Resolver entidad (clients vs patients) para garantizar integridad referencial y cumplir chk_payments_entity_type en Supabase:
     // (entity_type = 'gym' AND client_id IS NOT NULL AND patient_id IS NULL) OR (entity_type = 'consultorio' AND patient_id IS NOT NULL AND client_id IS NULL)
+    let linkedClientId = null;
+    let linkedPatientId = null;
     const targetId = data.client_id || data.patient_id;
     if (targetId) {
-      const clientCheck = await dbClient.query('SELECT id FROM clients WHERE id = $1', [targetId]);
+      const clientCheck = await dbClient.query('SELECT id, patient_id FROM clients WHERE id = $1', [targetId]);
       if (clientCheck.rows.length > 0) {
         data.client_id = clientCheck.rows[0].id;
         data.patient_id = null;
         data.entity_type = 'gym';
+        linkedClientId = clientCheck.rows[0].id;
+        linkedPatientId = clientCheck.rows[0].patient_id || null;
       } else {
-        const patientCheck = await dbClient.query('SELECT id FROM patients WHERE id = $1', [targetId]);
+        const patientCheck = await dbClient.query('SELECT id, client_id FROM patients WHERE id = $1', [targetId]);
         if (patientCheck.rows.length > 0) {
           data.patient_id = patientCheck.rows[0].id;
           data.client_id = null;
           data.entity_type = 'consultorio';
+          linkedPatientId = patientCheck.rows[0].id;
+          linkedClientId = patientCheck.rows[0].client_id || null;
         }
       }
     }
@@ -179,6 +186,18 @@ const registerPayment = async (data, registeredBy) => {
         INSERT INTO attendance (id, client_id, checked_in_at, method, registered_by)
         VALUES (gen_random_uuid(), $1, NOW(), 'manual', $2)
       `, [data.client_id, registeredBy]);
+    }
+
+    // Si el pago corresponde a una consulta nutricional, marcar automáticamente la cita de agenda como 'realizada'
+    if (data.payment_type === 'nutrition_consult' || data.payment_type === 'nutrition_followup' || data.entity_type === 'consultorio') {
+      await agendaRepository.completePendingAppointmentForEntity(
+        {
+          patientId: linkedPatientId || data.patient_id || null,
+          clientId: linkedClientId || data.client_id || null,
+          eventId: data.agenda_event_id || null,
+        },
+        dbClient
+      );
     }
     
     await dbClient.query('COMMIT');

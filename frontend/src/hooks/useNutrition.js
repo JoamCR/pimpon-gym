@@ -57,6 +57,7 @@ export const useCreateEvaluation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['nutrition-queue'] });
       queryClient.invalidateQueries({ queryKey: ['evaluations'] });
+      queryClient.invalidateQueries({ queryKey: ['agenda'] });
     },
   });
 };
